@@ -1,0 +1,13 @@
+{
+  "name": "viet-numbers-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright regression suite for the Viet Numbers trainer",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
+}

@@ -1,0 +1,259 @@
+/* Viet Numbers — styles.
+   The page base first (Grammar Me's palette, plus the few base.css and Bulma 0.9.4 rules the trainer relies
+   on), then the trainer itself: Grammar Me's numbers.css, unchanged apart from its first rule. */
+
+:root {
+    /* Brand palette */
+    --fox: #D9603B;
+    --fox-soft: #F6DED4;
+    --navy: #24425E;
+    --teal: #17968A;
+    --teal-soft: #D8EEEB;
+    --gold: #E9A63C;
+    --gold-soft: #F9EBD2;
+
+    /* Grounds */
+    --paper: #FAF8F5;
+    --card: #FFFFFF;
+    --line: #E8E2DA;
+    --chip: #F1ECE5;
+    --ink: #22303C;
+    --ink-2: #5A6B7A;
+    --ink-3: #8B99A6;
+
+    --scale-factor: 1;
+}
+/* Scale for High-DPI (Retina) displays */
+@media screen and (min-resolution: 2dppx) { :root { --scale-factor: 1.1; } }
+@media screen and (min-resolution: 3dppx) { :root { --scale-factor: 1.2; } }
+
+*, ::before, ::after { box-sizing: border-box; }
+html {
+    font-size: calc(100% * var(--scale-factor));
+    min-width: 300px;
+    overflow-x: hidden;
+    overflow-y: scroll;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+body { display: flex; flex-direction: column; font-size: 1em; font-weight: 400; line-height: 1.5; }
+p, h2 { margin: 0; padding: 0; }
+h2 { font-size: 100%; font-weight: 400; }
+button { margin: 0; }
+
+/* Numbers trainer.
+   One phone-width column: fixed top bar, one card stage, one action footer. Classes carry an nm- prefix
+   so they never collide with Bulma (.card, .tile, .progress …). Palette variables come from the base above. */
+
+body:has(.numbers-app) {
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: var(--paper);
+}
+
+.numbers-app {
+    --good: #10b981;
+    --good-soft: #e8f8ef;
+    --bad: #f14668;
+    --bad-soft: #ffe8ec;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 440px;
+    height: 100dvh;
+    margin: 0 auto;
+    padding-block: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--ink);
+    font-size: 16px;
+}
+/* Zero specificity, like the mock's bare `button` rule, so the nm- classes below win. */
+:where(.numbers-app button) { color: inherit; cursor: pointer; }
+/* Not in the :where() rule: Bulma's reset sets its own font stack on `button` and would beat it. */
+.numbers-app button { font-family: inherit; }
+.numbers-app button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+
+/* Top bar */
+.nm-bar { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.nm-icon-btn {
+    width: 40px; height: 40px; flex: none;
+    display: grid; place-items: center;
+    border: 0; border-radius: 50%;
+    background: transparent; color: var(--ink-2);
+}
+@media (hover: hover) { .nm-icon-btn:hover { background: var(--chip); } }
+.nm-icon-btn svg, .nm-speak svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nm-progress { flex: 1; height: 10px; border-radius: 5px; background: var(--chip); overflow: hidden; }
+.nm-progress-fill { height: 100%; width: 0; border-radius: 5px; background: var(--fox); transition: width .3s ease; }
+.nm-bar-title { flex: 1; font-weight: 700; font-size: 1.1rem; color: var(--navy); }
+
+/* Stage */
+.nm-stage { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.nm-stage.scrolls { padding-bottom: 24px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+.nm-eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); text-align: center; }
+.nm-eyebrow.new { color: var(--fox); }
+.nm-eyebrow.retry { color: var(--gold); }
+
+.nm-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
+    padding: 28px 20px;
+    /* 220px tall when there is room; on a short screen it gives way before the options scroll out of view. */
+    flex: 0 1 220px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    text-align: center;
+}
+.nm-card.good { border-color: var(--good); background: var(--good-soft); }
+.nm-card.bad { border-color: var(--bad); background: var(--bad-soft); }
+.nm-num { font-weight: 800; color: var(--navy); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.nm-num.xl { font-size: 6rem; }
+.nm-num.lg { font-size: 4rem; }
+.nm-num.md { font-size: 2.5rem; }
+.nm-num.sm { font-size: 1.75rem; }
+.nm-word { font-weight: 700; color: var(--fox); line-height: 1.25; text-wrap: balance; }
+.nm-word.lg { font-size: 2.25rem; }
+.nm-word mark { background: var(--gold-soft); color: inherit; border-radius: 8px; padding: 0 6px; }
+.nm-rule { box-sizing: border-box; width: 100%; margin-top: 4px; padding: 12px 14px; border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; gap: 4px; }
+.nm-rule-head { font-size: 1.3rem; font-weight: 800; color: var(--navy); }
+.nm-rule-text { font-size: .85rem; line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
+.nm-word.md { font-size: 1.6rem; }
+.nm-word.sm { font-size: 1.2rem; }
+.nm-note { font-size: .85rem; color: var(--ink-2); max-width: 30ch; text-wrap: balance; }
+.nm-verdict { font-size: .85rem; font-weight: 700; }
+.nm-card.good .nm-verdict { color: var(--teal); }
+.nm-card.bad .nm-verdict { color: var(--bad); }
+.nm-speak {
+    width: 56px; height: 56px; flex: none;
+    display: grid; place-items: center;
+    border: 0; border-radius: 50%;
+    background: var(--teal-soft); color: var(--teal);
+}
+.nm-speak:active { transform: scale(.94); }
+.nm-speak.big { width: 96px; height: 96px; }
+.nm-speak.big svg { width: 40px; height: 40px; }
+.nm-dots { display: flex; justify-content: center; gap: 6px; }
+.nm-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.nm-dots i.on { background: var(--fox); }
+
+/* Test */
+.nm-ask { font-size: 1.1rem; font-weight: 600; text-align: center; color: var(--ink); }
+.nm-opts { display: grid; gap: 10px; }
+.nm-opts.c2 { grid-template-columns: 1fr 1fr; }
+.nm-opts.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.nm-opt {
+    min-width: 0;
+    padding: 14px 12px;
+    border: 2px solid var(--line); border-radius: 12px;
+    background: var(--card);
+    font-size: 1rem; font-weight: 600; line-height: 1.3;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
+    overflow-wrap: anywhere;
+}
+.nm-opt.digit { font-size: 1.35rem; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.nm-opt.digit.long { font-size: 1.1rem; }
+@media (hover: hover) { .nm-opt:not(:disabled):hover { border-color: var(--fox); background: #FBF3EF; } }
+.nm-opt:not(:disabled):active { transform: scale(.97); }
+.nm-opt.correct { border-color: var(--good); background: var(--good-soft); }
+.nm-opt.incorrect { border-color: var(--bad); background: var(--bad-soft); }
+.nm-opt:disabled { cursor: default; color: var(--ink); }
+.nm-opt.digit:disabled { color: var(--navy); }
+
+.nm-answer {
+    min-height: 56px; padding: 6px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start;
+    border-bottom: 2px dashed var(--line);
+}
+.nm-answer.good { border-bottom-color: var(--good); }
+.nm-answer.bad { border-bottom-color: var(--bad); }
+.nm-bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.nm-tile {
+    padding: 10px 14px;
+    border: 2px solid var(--line); border-radius: 12px;
+    background: var(--card);
+    font-size: 1rem; font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .05);
+}
+.nm-tile.used { visibility: hidden; }
+.nm-tile.right { border-color: var(--good); background: var(--good-soft); }
+.nm-tile.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.nm-tile:disabled { cursor: default; color: var(--ink); }
+/* Build a number deals 12 or more tiles: tighter, so the bank fits a phone screen. */
+.nm-bank.many { gap: 7px; }
+.nm-bank.many .nm-tile { padding: 9px 12px; font-size: .95rem; }
+
+/* Footer */
+.nm-footer { min-height: 54px; display: flex; flex-direction: column; gap: 8px; }
+.nm-primary {
+    width: 100%; padding: 15px 16px;
+    border: 0; border-radius: 16px;
+    background: var(--fox); color: #FFFFFF;
+    font-size: 1rem; font-weight: 700;
+}
+.nm-primary:disabled { background: var(--chip); color: var(--ink-3); cursor: default; }
+.nm-secondary { width: 100%; padding: 13px 16px; border: 2px solid var(--fox); border-radius: 16px; background: transparent; color: var(--fox); font-size: 1rem; font-weight: 700; }
+.nm-secondary + .nm-secondary { border-color: var(--line); color: var(--ink-2); }
+.nm-ghost { width: 100%; padding: 12px 16px; border: 0; border-radius: 16px; background: transparent; color: var(--ink-2); font-size: .95rem; font-weight: 600; }
+@media (hover: hover) { .nm-ghost:hover { background: var(--chip); } }
+
+/* Home */
+.nm-lede { font-size: .95rem; color: var(--ink-2); line-height: 1.5; }
+.nm-ladder { display: flex; flex-direction: column; gap: 8px; }
+.nm-rung {
+    display: flex; align-items: stretch; overflow: hidden; flex: none;
+    border: 1px solid var(--line); border-radius: 16px;
+    background: var(--card);
+}
+.nm-rung-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; border: 0; background: transparent; }
+.nm-rung-skip { flex: none; padding: 0 16px; border: 0; border-left: 1px solid var(--line); background: transparent; font-size: .8rem; font-weight: 700; color: var(--ink-2); }
+.nm-rung button:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .nm-rung-main:not(:disabled):hover, .nm-rung-skip:hover { background: var(--chip); } }
+.nm-rung-mark {
+    width: 34px; height: 34px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--chip); color: var(--ink-2);
+    font-size: .85rem; font-weight: 700;
+}
+.nm-rung.is-done .nm-rung-mark { background: var(--teal-soft); color: var(--teal); }
+.nm-rung-mark svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.nm-rung.is-done .nm-rung-mark svg { stroke-width: 3; }
+.nm-rung-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nm-rung-title { font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.nm-rung-sub { font-size: .8rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.nm-rung-go { font-size: .8rem; font-weight: 700; color: var(--fox); }
+.nm-rung.is-done .nm-rung-go { color: var(--teal); }
+.nm-rung.is-locked { background: var(--paper); }
+.nm-rung.is-locked .nm-rung-title,
+.nm-rung.is-locked .nm-rung-sub,
+.nm-rung.is-locked .nm-rung-go { color: var(--ink-3); }
+.nm-rung-main:disabled { cursor: default; }
+/* Numbers menu entries: an icon in the mark; a locked entry falls back to the grey mark. */
+.nm-rung-mark.mode { background: var(--fox-soft); color: var(--fox); }
+.nm-rung-mark.mode svg { stroke-width: 2.2; }
+.nm-rung.is-locked .nm-rung-mark.mode { background: var(--chip); color: var(--ink-3); }
+.nm-notice { font-size: .8rem; line-height: 1.45; color: var(--ink-2); background: var(--gold-soft); border-radius: 12px; padding: 10px 12px; }
+
+/* Done */
+.nm-done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.nm-done-badge { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: var(--teal-soft); color: var(--teal); }
+.nm-done-badge svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.nm-done h2 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--navy); text-wrap: balance; }
+.nm-done p { margin: 0; color: var(--ink-2); font-size: .95rem; }
+
+@media (prefers-reduced-motion: reduce) { .numbers-app * { transition: none !important; } }

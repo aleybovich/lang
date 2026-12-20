@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Viet Numbers</title>
+    <meta name="description" content="Learn Vietnamese numbers: cards, quick tests and Build a number. Runs in your browser, works offline.">
+    <meta name="theme-color" content="#D9603B">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+    <!-- Numbers trainer: app.js renders the bar, stage and footer. -->
+    <div class="numbers-app" id="numbersApp">
+        <header class="nm-bar" id="bar"></header>
+        <main class="nm-stage" id="stage"></main>
+        <footer class="nm-footer" id="footer"></footer>
+    </div>
+
+    <script src="numbers-core.js"></script>
+    <script src="store.js"></script>
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+    </script>
+</body>
+
+</html>

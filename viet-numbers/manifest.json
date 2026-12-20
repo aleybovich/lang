@@ -1,0 +1,19 @@
+{
+    "name": "Viet Numbers",
+    "short_name": "Viet Numbers",
+    "description": "Learn Vietnamese numbers: cards, quick tests and Build a number. Works offline.",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#FAF8F5",
+    "theme_color": "#D9603B",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ]
+}
