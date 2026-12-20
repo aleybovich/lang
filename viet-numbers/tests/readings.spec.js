@@ -43,3 +43,16 @@ test('numbers.json milestones all build an engine and start', () => {
         expect(e.current().kind).toBe('present');
     });
 });
+
+test('build tiles deal the other form of a changing word once it has been met', () => {
+    const { milestones } = JSON.parse(fs.readFileSync(path.join(__dirname, '../numbers.json'), 'utf8'));
+    const at = id => milestones.findIndex(m => m.id === id);
+    const teens = Core.create(milestones, []);
+    teens.startMilestone(at('10-19'));
+    expect(teens.buildTiles(15)).toContain('năm');
+    expect(teens.buildTiles(15)).not.toContain('mươi'); // not met until 20 – 99
+    const tens = Core.create(milestones, []);
+    tens.startMilestone(at('20-99'));
+    expect(tens.buildTiles(21)).toEqual(expect.arrayContaining(['một', 'mười']));
+    expect(tens.buildTiles(24)).toContain('bốn');
+});
