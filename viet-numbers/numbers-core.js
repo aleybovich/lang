@@ -103,14 +103,13 @@
     const CHECKS_PER_GROUP = 5;
     const HEAR = ['l2d', 'l2w'];
 
-    // The same word with a different tone mark. A spare tile is never one whose other form is already there,
-    // so mười/mươi and một/mốt only show together as an answer word and its CHANGED form.
+    // The same word with a different tone mark. A build test never offers a spare tile whose other form is
+    // already there, so mười/mươi and một/mốt only ever show in the form the number needs.
     // (năm and lăm are different words, so they may appear together.)
     const VARIANT = { 'một': 'mốt', 'mốt': 'một', 'mười': 'mươi', 'mươi': 'mười' };
-    // Words that change form inside a number (the rule cards: năm → lăm, bốn → tư, một → mốt, mười → mươi).
-    // A build test deals the other form of each one in the answer, once it has been met, so picking the
-    // right form is part of the test.
-    const CHANGED = { 'năm': 'lăm', 'lăm': 'năm', 'bốn': 'tư', 'tư': 'bốn', 'một': 'mốt', 'mốt': 'một', 'mười': 'mươi', 'mươi': 'mười' };
+    // Digits said as a different word inside a number (năm → lăm, bốn → tư; not tone twins). A build test deals
+    // the other word of each one in the answer, once it has been met, so picking the right one is part of the test.
+    const CHANGED = { 'năm': 'lăm', 'lăm': 'năm', 'bốn': 'tư', 'tư': 'bốn' };
     // Words a build test deals out. With a shortcut, the tiles cover both forms and either is accepted,
     // unless that would put both tone forms of a word in the bank (110 một trăm mười / trăm mốt):
     // then only the short form is dealt.
@@ -384,7 +383,7 @@
             const tiles = shuffle([...wordList, ...twins, ...shuffle(extras).slice(0, 2)]);
             if (!many) return tiles;
             // Build a number: top up with known words to MANY_TILES (or 6 spares for a long answer), or to every known word if
-            // that is fewer. Still never both tone forms of a word unless the answer has one of them.
+            // that is fewer. Still never both tone forms of a word unless the answer needs both.
             const want = Math.max(MANY_TILES, wordList.length + 6);
             for (const w of shuffle(knownWords())) {
                 if (tiles.length < want && !clashes(w) && !tiles.includes(VARIANT[w])) tiles.push(w);
