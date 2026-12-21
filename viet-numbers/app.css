@@ -56,7 +56,17 @@ button { margin: 0; }
    One phone-width column: fixed top bar, one card stage, one action footer. Classes carry an nm- prefix
    so they never collide with Bulma (.card, .tile, .progress …). Palette variables come from the base above. */
 
+/* A fixed, full-screen app: the page itself never scrolls, so iOS can't drag or rubber-band it (the html
+   root is a scroll container, and 100dvh changes with the toolbar). Only the stage scrolls, inside the app. */
+html:has(.numbers-app) {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
 body:has(.numbers-app) {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
     padding-top: 0;
     padding-bottom: 0;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -72,9 +82,11 @@ body:has(.numbers-app) {
     box-sizing: border-box;
     width: 100%;
     max-width: 440px;
-    height: 100dvh;
+    height: 100%;
     margin: 0 auto;
-    padding-block: 12px;
+    /* Clear the notch and the home indicator (viewport-fit=cover). */
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -102,7 +114,7 @@ body:has(.numbers-app) {
 .nm-bar-title { flex: 1; font-weight: 700; font-size: 1.1rem; color: var(--navy); }
 
 /* Stage */
-.nm-stage { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.nm-stage { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; }
 .nm-stage.scrolls { padding-bottom: 24px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
 .nm-eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); text-align: center; }
 .nm-eyebrow.new { color: var(--fox); }
