@@ -57,6 +57,8 @@
         numbers_ask_w2d: 'Which number is this?',
         numbers_ask_l2d: 'Which number did you hear?',
         numbers_ask_l2w: 'Which word did you hear?',
+        numbers_ask_l2k: 'Type the number you hear',
+        numbers_delete: 'Delete',
         numbers_ask_build: 'Build this number',
         numbers_new_shortcut: 'New shortcut',
         numbers_full_form: 'Full form: {words}',
@@ -124,6 +126,7 @@
         steps: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h5v-5h5v-5h5V4"/></svg>',
         back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
         blocks: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/><rect x="8" y="4" width="8" height="7" rx="1.5"/></svg>',
+        del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m17 9-6 6M11 9l6 6"/></svg>',
     };
 
     /* ---------- Speech (Vietnamese voice) ---------- */
@@ -374,7 +377,7 @@
 
     /* ---------- Tests ---------- */
     const PHASE_KEY = { check: 'numbers_phase_check', review: 'numbers_phase_review', retry: 'numbers_phase_retry', practice: 'practice_btn', buildnum: 'numbers_buildnum_title' };
-    const ASK_KEY = { d2w: 'numbers_ask_d2w', w2d: 'numbers_ask_w2d', l2d: 'numbers_ask_l2d', l2w: 'numbers_ask_l2w', build: 'numbers_ask_build', f2s: 'numbers_ask_short' };
+    const ASK_KEY = { d2w: 'numbers_ask_d2w', w2d: 'numbers_ask_w2d', l2d: 'numbers_ask_l2d', l2w: 'numbers_ask_l2w', l2k: 'numbers_ask_l2k', build: 'numbers_ask_build', f2s: 'numbers_ask_short' };
     // In a shortcut test the question names the form that is wanted.
     function askKey(type, full, short) {
         const either = short && Core.buildWords(full, short).either;
@@ -387,7 +390,7 @@
 
     function renderTest(step) {
         const S = engine.S, n = step.n, full = toWords(n), short = Core.shortWords(n, step.style), words = short || full;
-        const type = step.type, hear = type === 'hear', see = type === 'see', listen = hear || type === 'l2d' || type === 'l2w';
+        const type = step.type, hear = type === 'hear', see = type === 'see', listen = hear || type === 'l2d' || type === 'l2w' || type === 'l2k';
         const card = h('div', { class: 'nm-card' }, cardFace(n, listen ? 'listen' : type === 'w2d' || type === 'f2s' ? 'word' : 'num', { words: type === 'f2s' ? full : words, speaker: see }));
         stage.append(
             h('div', { class: 'nm-eyebrow' + (step.phase === 'retry' ? ' retry' : '') },
@@ -412,6 +415,7 @@
         }
 
         if (type === 'build' || hear || see) renderBuild(step, short, finish);
+        else if (type === 'l2k') renderKeypad(step, finish);
         else renderChoice(step, type === 'w2d' || type === 'l2d', finish);
         if (listen) speak(words, hear); // a hear prompt plays even with the sound off
     }
@@ -460,6 +464,31 @@
         }
         stage.append(answer, bank);
         paint();
+    }
+
+    // Hear and type: a keypad (1–9, 0, delete); the typed number is shown grouped as it grows.
+    const MAX_DIGITS = 13;
+    function renderKeypad(step, finish) {
+        let typed = '';
+        const shown = h('div', { class: 'nm-typed', id: 'typed', role: 'status', 'aria-label': t('numbers_your_answer') });
+        const pad = h('div', { class: 'nm-keypad' });
+        const check = primary(t('check_btn'), () => {
+            const ok = +typed === step.n;
+            shown.classList.add(ok ? 'good' : 'bad');
+            pad.remove(); // done with it: room for the answer card
+            check.remove();
+            finish(ok);
+        }, true);
+        function press(key) {
+            if (key === 'del') typed = typed.slice(0, -1);
+            else if (typed.length < MAX_DIGITS) typed = (typed === '0' ? '' : typed) + key; // no leading zeros
+            shown.textContent = typed ? fmt(+typed) : '';
+            check.disabled = !typed;
+        }
+        const key = d => h('button', { class: 'nm-key', id: 'key' + d, onclick: () => press(d) }, d);
+        pad.append(...'123456789'.split('').map(key), h('span'), key('0'),
+            h('button', { class: 'nm-key del', id: 'keyDel', 'aria-label': t('numbers_delete'), html: ICON.del, onclick: () => press('del') }));
+        stage.append(shown, pad);
     }
 
     function testsLine() {
@@ -539,7 +568,13 @@
         if (e.repeat) return;
         if (e.key === 'Enter') {
             const b = document.getElementById('primaryBtn');
-            if (b && !b.disabled && document.activeElement !== b) b.click();
+            if (b && !b.disabled && document.activeElement !== b) {
+                e.preventDefault(); // or the same Enter also presses what gets focus next (Continue after a miss)
+                b.click();
+            }
+        } else if (document.getElementById('key0') && (/^[0-9]$/.test(e.key) || e.key === 'Backspace')) {
+            const b = document.getElementById(e.key === 'Backspace' ? 'keyDel' : 'key' + e.key);
+            if (!b.disabled) b.click();
         } else if (/^[1-4]$/.test(e.key)) {
             const b = document.getElementById('opt' + (+e.key - 1));
             if (b && !b.disabled) b.click();

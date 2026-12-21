@@ -2,13 +2,15 @@
 const { test, expect } = require('@playwright/test');
 
 // Reads the current test card and answers it right (or wrong), in the page, using the app's own readings.
-// Sound is turned off first, so there are no listening tests and no waiting on speech.
+// Most tests turn sound off first (no listening tests); the keypad tests stub speech instead.
 async function answer(page, correct) {
     await page.evaluate(ok => {
         const C = window.NumbersCore, card = document.querySelector('.nm-card');
         const num = card.querySelector('.nm-num'), word = card.querySelector('.nm-word');
-        let n = num ? +num.textContent.replace(/,/g, '') : -1;
-        for (let x = 0; n < 0 && x < 10000; x++) if (C.toWords(x) === word.textContent) n = x;
+        // A listening card shows neither: then the words are what the speech stub heard (window.__said).
+        const reading = word ? word.textContent : window.__said;
+        let n = num ? +num.textContent.replace(/\D/g, '') : -1;
+        for (let x = 0; n < 0 && x < 10000; x++) if (C.toWords(x) === reading || C.shortWords(x, 'tens') === reading) n = x;
         const opts = [...document.querySelectorAll('.nm-opt')];
         if (opts.length) {
             opts.find(b => (+b.dataset.n === n) === ok).click();
@@ -131,4 +133,68 @@ test('the close button on the numbers menu goes back to the app list', async ({ 
     await page.click('#closeBtn');
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('h1')).toContainText('Lang');
+});
+
+test('practice: hear and type on the keypad, grouped with spaces; never "Which word did you hear?"', async ({ page }) => {
+    // Speech stub: records what is said and ends at once, so the answer is known.
+    await page.addInitScript(() => {
+        const proto = SpeechSynthesis.prototype;
+        proto.speak = u => { window.__said = u.text; setTimeout(() => u.onend && u.onend(), 10); };
+        proto.cancel = () => {};
+    });
+    await page.evaluate(async () => { for (const id of ['0-5', '6-9', '10-19', '20-99']) await window.Store.markCrossed(id, false); });
+    await page.reload();
+    await page.click('#milestonesBtn');
+    await page.click('#practiceBtn');
+    let typed = 0;
+    for (let i = 0; i < 60 && typed < 2; i++) {
+        if (await page.locator('.nm-done').count()) { await page.click('#primaryBtn'); continue; }
+        await expect(page.locator('.nm-ask')).not.toHaveText('Which word did you hear?');
+        if (await page.locator('#key0').count()) {
+            await expect(page.locator('.nm-ask')).toHaveText('Type the number you hear');
+            await expect(page.locator('#primaryBtn')).toBeDisabled();
+            for (const k of '12345') await page.click('#key' + k);
+            await expect(page.locator('#typed')).toHaveText('12\u00a0345');
+            for (let d = 0; d < 5; d++) await page.click('#keyDel');
+            await expect(page.locator('#typed')).toHaveText('');
+            const n = await page.evaluate(() => {
+                const C = window.NumbersCore;
+                for (let x = 0; x < 100; x++) if (C.toWords(x) === window.__said || C.shortWords(x, 'tens') === window.__said) return x;
+            });
+            for (const k of String(n)) await page.click('#key' + k);
+            await page.click('#primaryBtn');
+            await expect(page.locator('.nm-typed.good')).toBeVisible();
+            await expect(page.locator('.nm-keypad')).toHaveCount(0);
+            await expect(page.locator('.nm-card.good')).toHaveCount(0, { timeout: 5000 });
+            typed++;
+        } else {
+            await answer(page, true);
+            await expect(page.locator('.nm-card.good')).toHaveCount(0, { timeout: 5000 });
+        }
+    }
+    expect(typed).toBe(2);
+});
+
+test('keypad: digits and Backspace on the keyboard, Enter checks, a miss stays on the answer', async ({ page }) => {
+    await page.addInitScript(() => {
+        const proto = SpeechSynthesis.prototype;
+        proto.speak = u => { window.__said = u.text; setTimeout(() => u.onend && u.onend(), 10); };
+        proto.cancel = () => {};
+    });
+    await page.evaluate(async () => { for (const id of ['0-5', '6-9', '10-19', '20-99']) await window.Store.markCrossed(id, false); });
+    await page.reload();
+    await page.click('#milestonesBtn');
+    await page.click('#practiceBtn');
+    for (let i = 0; i < 60 && !(await page.locator('#key0').count()); i++) {
+        if (await page.locator('.nm-done').count()) { await page.click('#primaryBtn'); continue; }
+        await answer(page, true);
+        await expect(page.locator('.nm-card.good')).toHaveCount(0, { timeout: 5000 });
+    }
+    for (const k of '1234567') await page.keyboard.press(k);
+    await page.keyboard.press('Backspace');
+    await expect(page.locator('#typed')).toHaveText('123\u00a0456');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.nm-card.bad .nm-verdict')).toHaveText('Not quite. It is:');
+    await expect(page.locator('.nm-typed.bad')).toHaveText('123\u00a0456');
+    await expect(page.locator('#primaryBtn')).toHaveText('Continue'); // the same Enter did not skip the answer
 });

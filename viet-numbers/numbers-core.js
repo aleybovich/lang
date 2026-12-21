@@ -42,7 +42,8 @@
         return out.join(' ');
     }
 
-    const formatNumber = n => n.toLocaleString('en-US');
+    // Digits grouped by threes with no-break spaces, so a number never wraps: 1 000 000.
+    const formatNumber = n => n.toLocaleString('en-US').replace(/,/g, '\u00a0');
 
     /* ---------- Spoken shortcuts ---------- */
     // Each shortcut milestone unlocks one level; a level also allows every level before it.
@@ -101,7 +102,7 @@
     // A Build a number exercise deals at least this many tiles, so the answer can't be read off the bank.
     const MANY_TILES = 12;
     const CHECKS_PER_GROUP = 5;
-    const HEAR = ['l2d', 'l2w'];
+    const HEAR = ['l2d', 'l2w', 'l2k'];
 
     // The same word with a different tone mark. A build test never offers a spare tile whose other form is
     // already there, so mười/mươi and một/mốt only ever show in the form the number needs.
@@ -285,7 +286,10 @@
         /* ---------- Test types and no-repeat ---------- */
         function allTypes(n, style) {
             const types = ['d2w', 'w2d'];
-            if (listening) types.push('l2d', 'l2w');
+            // Listening: pick the digits, type them on a keypad (l2k), or pick the words. Practice drops picking
+            // the words: answering what you hear is better practice than matching it to a reading.
+            if (listening) types.push('l2d', 'l2k');
+            if (listening && S.mode !== 'practice') types.push('l2w');
             if (say(n, style).split(' ').length >= 2) types.push('build');
             if (shortWords(n, style)) types.push('f2s');
             return types;

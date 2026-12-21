@@ -209,6 +209,41 @@ body:has(.numbers-app) {
 .nm-bank.many { gap: 7px; }
 .nm-bank.many .nm-tile { padding: 9px 12px; font-size: .95rem; }
 
+/* Hear and type: the typed number over a phone-style keypad. */
+.nm-typed {
+    min-height: 56px; padding: 6px;
+    display: flex; align-items: center; justify-content: center;
+    border-bottom: 2px dashed var(--line);
+    font-size: 2rem; font-weight: 800; line-height: 1; color: var(--navy);
+    font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.nm-typed.good { border-bottom-color: var(--good); }
+.nm-typed.bad { border-bottom-color: var(--bad); }
+.nm-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.nm-key {
+    min-height: 52px;
+    display: grid; place-items: center;
+    border: 2px solid var(--line); border-radius: 12px;
+    background: var(--card);
+    font-size: 1.5rem; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .05);
+    touch-action: manipulation; /* fast taps never zoom */
+    user-select: none; -webkit-user-select: none;
+}
+.nm-key.del { color: var(--ink-2); }
+.nm-key svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .nm-key:not(:disabled):hover { border-color: var(--fox); background: #FBF3EF; } }
+.nm-key:not(:disabled):active { transform: scale(.96); background: var(--chip); }
+/* Short screens: a tighter keypad screen, so the card, keypad and Check fit without scrolling. */
+@media (max-height: 700px) {
+    .nm-key { min-height: 44px; font-size: 1.3rem; }
+    .nm-keypad { gap: 8px; }
+    .nm-typed { min-height: 48px; }
+    .nm-stage:has(.nm-keypad) { gap: 10px; }
+    .nm-stage:has(.nm-keypad) .nm-card { padding-block: 14px; }
+    .nm-stage:has(.nm-keypad) .nm-speak.big { width: 72px; height: 72px; }
+}
+
 /* Footer */
 .nm-footer { min-height: 54px; display: flex; flex-direction: column; gap: 8px; }
 .nm-primary {

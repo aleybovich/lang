@@ -2,7 +2,7 @@
  * Offline support: every file the app needs is cached on install, and served from that cache first.
  * Bump VERSION whenever any app file changes, so browsers fetch the new set and drop the old one.
  */
-const VERSION = 'viet-numbers-v4';
+const VERSION = 'viet-numbers-v5';
 const FILES = [
     './',
     'index.html',
