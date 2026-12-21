@@ -59,6 +59,7 @@
         numbers_ask_l2w: 'Which word did you hear?',
         numbers_ask_l2k: 'Type the number you hear',
         numbers_delete: 'Delete',
+        numbers_version: 'Version {v}',
         numbers_ask_build: 'Build this number',
         numbers_new_shortcut: 'New shortcut',
         numbers_full_form: 'Full form: {words}',
@@ -159,6 +160,28 @@
 
     const inBuildNum = () => engine.S.mode === 'buildnum';
 
+    /* ---------- Version and updates ---------- */
+    // This page's version, shown on the numbers menu. Bump it with VERSION in sw.js (a test checks they match).
+    const APP_VERSION = '6';
+    // sw.js serves the app from its cache and takes over as soon as a new version is installed. Check for one on
+    // every launch and whenever the app comes back on screen (a home screen app is usually resumed, not reloaded),
+    // and reload into it once nothing is in progress: on the menus.
+    let updateReady = false;
+    const atMenu = () => view === 'menu' || view === 'home';
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        let controlled = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.register('sw.js').then(reg => {
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') reg.update().catch(() => { /* offline */ });
+            });
+        }).catch(() => { /* no offline support */ });
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!controlled) { controlled = true; return; } // a first visit's install taking over: already current
+            updateReady = true;
+            if (atMenu()) location.reload();
+        });
+    }
+
     /* ---------- Runs ---------- */
     function begin() {
         clearTimeout(timer);
@@ -220,6 +243,7 @@
 
     /* ---------- Rendering ---------- */
     function render() {
+        if (updateReady && atMenu()) { location.reload(); return; } // a new version is waiting: back on a menu
         stage.replaceChildren();
         stage.classList.remove('scrolls');
         footer.replaceChildren();
@@ -306,6 +330,7 @@
             // !max: nothing crossed, or only shortcut milestones.
             entry('buildBtn', ICON.blocks, t('numbers_buildnum_title'), tf('numbers_buildnum_sub', { max: fmt(max) }),
                 startBuildNum, !max && t('numbers_buildnum_locked'))));
+        footer.append(h('p', { class: 'nm-version', id: 'version' }, tf('numbers_version', { v: APP_VERSION })));
         if (!canSpeak) stage.append(h('p', { class: 'nm-notice' }, t('numbers_no_speech')));
         else if (voicesMissing) stage.append(h('p', { class: 'nm-notice' }, t('numbers_no_voice')));
     }

@@ -17,16 +17,21 @@ first visit.
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Page shell; registers the service worker |
-| `app.js` | Rendering, speech, keyboard (Grammar Me's `numbers.js`, with the server calls swapped for `store.js` and its UI text inline) |
+| `index.html` | Page shell |
+| `app.js` | Rendering, speech, keyboard (Grammar Me's `numbers.js`, with the server calls swapped for `store.js` and its UI text inline), plus service worker registration and updates |
 | `numbers-core.js` | All test logic, copied unchanged from Grammar Me |
 | `numbers.json` | Milestones, copied unchanged from Grammar Me (`data/courses/vietnamese-grammar/numbers.json`) |
 | `store.js` | IndexedDB progress: `Store.crossed()`, `Store.markCrossed(id, skipped)` |
 | `app.css` | Palette and base rules, then Grammar Me's `numbers.css` |
-| `sw.js` | Offline cache. **Bump `VERSION` whenever any file above changes.** |
+| `sw.js` | Offline cache. **Bump `VERSION` whenever any file above changes, and `APP_VERSION` in `app.js` to match** (it shows on the numbers menu; a test checks they match). |
+
+Updates: the app checks for a new `sw.js` on every launch and whenever it comes
+back on screen (a home screen app is usually resumed, not reloaded). A new
+version installs in the background and the page reloads into it the next time
+it is on the numbers menu or the milestone list, never in the middle of a test.
 
 To pick up changes from Grammar Me, copy `numbers-core.js` and `numbers.json`
-over again, and bump `VERSION` in `sw.js`.
+over again, and bump the two versions.
 
 ## Running and testing
 

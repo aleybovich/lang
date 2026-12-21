@@ -33,6 +33,13 @@ test('short readings', () => {
     expect(Core.shortWords(120, 'tens')).toBeNull(); // not unlocked at that level
 });
 
+test('APP_VERSION in app.js matches VERSION in sw.js', () => {
+    const app = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8').match(/const APP_VERSION = '(\d+)'/);
+    const sw = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8').match(/const VERSION = 'viet-numbers-v(\d+)'/);
+    expect(app && sw).toBeTruthy();
+    expect(app[1]).toBe(sw[1]);
+});
+
 test('numbers.json milestones all build an engine and start', () => {
     const { milestones } = JSON.parse(fs.readFileSync(path.join(__dirname, '../numbers.json'), 'utf8'));
     expect(milestones.length).toBeGreaterThan(0);

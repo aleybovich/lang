@@ -51,6 +51,7 @@ test('menu: milestones open, Build a number locked until a milestone is crossed'
     await expect(page.locator('#milestonesBtn')).toContainText('0 of 13 done');
     await expect(page.locator('#buildBtn')).toBeDisabled();
     await expect(page.locator('#buildBtn')).toContainText('Unlocks after your first milestone');
+    await expect(page.locator('#version')).toHaveText(/^Version \d+$/);
 
     await page.click('#milestonesBtn');
     await expect(page.locator('.nm-rung')).toHaveCount(13);
